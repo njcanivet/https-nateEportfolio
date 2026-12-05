@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Removable Solar Roof Kit - First Prototype (3D CAD model)</title>
+<!--
+  Removable Solar Roof Kit - first prototype CAD-style model
+  -----------------------------------------------------------
+  - Single self-contained file. Three.js is loaded from a pinned CDN version (r160).
+  - All dimensions live in the SPEC object at the top of the <script type="module"> block.
+  - Units: millimetres. World axes: +X = vehicle front, +Y = up, +Z = vehicle right side.
+-->
+<style>
+  :root { --ink:#1f242b; --muted:#5b6470; --line:#cfd5dc; --panel:#f6f7f9; --accent:#e07000; --dim:#1f3b5c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font-family:"Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); }
+  body { display:flex; flex-direction:column; background:#eef0f3; }
+
+  /* ---------- header & tabs ---------- */
+  header { display:flex; align-items:flex-end; gap:16px; padding:0 16px; height:46px; background:#fff; border-bottom:1px solid var(--line); flex:none; }
+  header h1 { font-size:15px; margin:0 0 13px; font-weight:650; letter-spacing:.2px; }
+  header h1 span { color:var(--muted); font-weight:400; }
+  .tabs { display:flex; gap:4px; margin-left:auto; }
+  .tab { border:1px solid var(--line); border-bottom:none; background:#f1f3f5; padding:7px 16px; border-radius:6px 6px 0 0; cursor:pointer; font-size:13px; }
+  .tab.active { background:#fff; font-weight:600; position:relative; top:1px; }
+
+  main { flex:1; display:flex; min-height:0; }
+  .page { flex:1; display:none; min-height:0; min-width:0; }
+  .page.active { display:flex; }
+
+  /* ---------- side panel ---------- */
+  aside { width:300px; flex:none; overflow-y:auto; background:var(--panel); border-right:1px solid var(--line); padding:6px 14px 20px; font-size:13px; }
+  aside h2 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:14px 0 6px; }
+  .btnrow { display:flex; flex-wrap:wrap; gap:5px; }
+  button { font:inherit; font-size:12.5px; border:1px solid #b9c1ca; background:#fff; border-radius:5px; padding:5px 9px; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#7d8794; }
+  button.on { background:#24303d; color:#fff; border-color:#24303d; }
+  button.primary { background:#1f3b5c; color:#fff; border-color:#1f3b5c; width:100%; padding:8px; font-weight:600; }
+  label.tog { display:flex; align-items:center; gap:7px; margin:3px 0; cursor:pointer; }
+  .slider { display:flex; align-items:center; gap:8px; }
+  .slider input { flex:1; }
+  .slider output { width:56px; text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); }
+
+  table.parts { width:100%; border-collapse:collapse; }
+  table.parts td { padding:4px 3px; border-bottom:1px solid #e3e7eb; vertical-align:middle; }
+  table.parts td.q { text-align:right; color:var(--muted); white-space:nowrap; }
+  table.parts tr { cursor:pointer; }
+  table.parts tr:hover, table.parts tr.sel { background:#fff1e3; }
+  table.parts tr.off { opacity:.4; }
+  .ball { display:inline-flex; width:20px; height:20px; border:1.5px solid var(--ink); border-radius:50%; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:#fff; }
+  .sw { display:inline-block; width:10px; height:10px; border:1px solid #333; margin-right:5px; vertical-align:-1px; }
+  #info { background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 10px; min-height:64px; font-size:12.5px; line-height:1.5; }
+  #info b { font-size:13px; }
+  #info .k { color:var(--muted); }
+  .hint { color:var(--muted); font-size:11.5px; margin-top:6px; line-height:1.4; }
+
+  /* ---------- 3D viewport ---------- */
+  #viewport { position:relative; flex:1; min-width:0; background:linear-gradient(#ffffff 0%, #e3e6ea 100%); overflow:hidden; }
+  #viewport canvas { position:absolute; left:0; top:0; width:100%; height:100%; display:block; }
+  #overlay { pointer-events:none; }
+  #loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:14px; }
+
+  /* ---------- system diagram ---------- */
+  #diagramPage { flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(#fff, #e9ecef); padding:20px; gap:12px; overflow:auto; }
+  #diagram { width:min(1180px, 96%); height:auto; background:#fff; border:1px solid var(--line); }
+  #diagramPage .bar { width:min(1180px, 96%); display:flex; justify-content:flex-end; }
+  #diagramPage .bar button { width:auto; }
+  @media (max-width:700px){ .page.active{flex-direction:column-reverse} aside{width:100%;max-height:42%;border-right:0;border-top:1px solid var(--line)} #viewport{min-height:300px} header h1 span{display:none} }
+</style>
+
+<!-- Pinned Three.js version (r160) via import map: no build step needed -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>Removable Solar Roof Kit <span>· First prototype</span></h1>
+  <div class="tabs">
+    <div class="tab active" data-page="modelPage">3D model</div>
+    <div class="tab" data-page="diagramPage">System diagram</div>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= TAB 1: 3D MODEL ======================= -->
+  <section class="page active" id="modelPage">
+    <aside>
+      <h2>View</h2>
+      <div class="btnrow" id="viewBtns">
+        <button data-view="iso" class="on">Isometric</button>
+        <button data-view="top">Top</button>
+        <button data-view="front">Front</button>
+        <button data-view="side">Side</button>
+      </div>
+      <div class="btnrow" style="margin-top:5px">
+        <button id="projBtn">Orthographic</button>
+      </div>
+
+      <h2>Exploded view</h2>
+      <div class="slider"><input id="explode" type="range" min="0" max="1" step="0.01" value="0" /><output id="explodeOut">0 mm</output></div>
+
+      <h2>Display</h2>
+      <label class="tog"><input type="checkbox" id="tVehicle" checked /> Show vehicle</label>
+      <label class="tog"><input type="checkbox" id="tDims" checked /> Show dimensions</label>
+      <label class="tog"><input type="checkbox" id="tBalloons" checked /> Show balloon callouts</label>
+      <label class="tog"><input type="checkbox" id="tXray" /> X-ray / wireframe</label>
+      <label class="tog"><input type="checkbox" id="tElec" checked /> Show electronics &amp; cabling</label>
+
+      <h2>Parts list</h2>
+      <table class="parts" id="partsTable"></table>
+      <div id="info" style="margin-top:8px"><span class="k">Hover a part to highlight it; click for its dimensions and material.</span></div>
+
+      <h2>Controls</h2>
+      <div class="hint">Left-drag: orbit · Right-drag: pan · Wheel: zoom.<br>Click a part in the 3D view to select it.</div>
+    </aside>
+    <div id="viewport">
+      <div id="loading">Loading 3D model…</div>
+      <canvas id="overlay"></canvas>
+    </div>
+  </section>
+
+  <!-- ======================= TAB 2: SYSTEM DIAGRAM ======================= -->
+  <section class="page" id="diagramPage">
+    <svg id="diagram" viewBox="0 0 1180 560" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f242b" />
+        </marker>
+        <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#5b6470" />
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="1180" height="560" fill="#ffffff" />
+      <text x="30" y="44" font-size="20" font-weight="700" fill="#1f242b">System diagram - removable solar roof kit</text>
+      <text x="30" y="68" font-size="13" fill="#5b6470">Electrical block diagram, first prototype</text>
+
+      <!-- Blocks -->
+      <g stroke="#1f242b" stroke-width="1.6">
+        <rect x="30"  y="190" width="200" height="96" rx="6" fill="#dbe4f2" />
+        <rect x="320" y="190" width="210" height="96" rx="6" fill="#e2e4e8" />
+        <rect x="620" y="190" width="210" height="96" rx="6" fill="#dde8e1" />
+        <rect x="930" y="100" width="220" height="80" rx="6" fill="#f1eee4" />
+        <rect x="930" y="296" width="220" height="80" rx="6" fill="#f1eee4" />
+        <rect x="320" y="384" width="210" height="74" rx="6" fill="#e9e9ea" />
+      </g>
+      <g text-anchor="middle" fill="#1f242b">
+        <text x="130" y="230" font-size="16" font-weight="700">Solar modules</text>
+        <text x="130" y="254" font-size="14">2 × 100 W</text>
+        <text x="425" y="230" font-size="16" font-weight="700">MPPT charge</text>
+        <text x="425" y="250" font-size="16" font-weight="700">controller</text>
+        <text x="425" y="272" font-size="13" fill="#5b6470">charges battery from PV</text>
+        <text x="725" y="230" font-size="16" font-weight="700">LiFePO4 battery</text>
+        <text x="725" y="254" font-size="14">12 V, 50 Ah</text>
+        <text x="1040" y="136" font-size="16" font-weight="700">12 V accessories</text>
+        <text x="1040" y="158" font-size="13" fill="#5b6470">DC loads</text>
+        <text x="1040" y="332" font-size="16" font-weight="700">120 V inverter outlet</text>
+        <text x="1040" y="354" font-size="13" fill="#5b6470">AC loads</text>
+        <text x="425" y="417" font-size="16" font-weight="700">Monitor display</text>
+        <text x="425" y="439" font-size="13" fill="#5b6470">shows controller readings</text>
+      </g>
+
+      <!-- Power connections (solid) -->
+      <g stroke="#1f242b" stroke-width="2.2" fill="none">
+        <line x1="230" y1="238" x2="318" y2="238" marker-end="url(#arr)" />
+        <line x1="530" y1="238" x2="618" y2="238" marker-end="url(#arr)" />
+        <polyline points="830,224 880,224 880,140 928,140" marker-end="url(#arr)" />
+        <polyline points="830,252 880,252 880,336 928,336" marker-end="url(#arr)" />
+      </g>
+      <g font-size="12.5" fill="#1f242b" text-anchor="middle">
+        <text x="274" y="228">PV DC</text>
+        <text x="574" y="228">12 V DC</text>
+        <text x="904" y="130">12 V DC</text>
+        <text x="904" y="326">12 V DC</text>
+      </g>
+
+      <!-- Data connection: monitor reads from the controller (thin dashed) -->
+      <line x1="425" y1="288" x2="425" y2="382" stroke="#5b6470" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrG)" />
+      <text x="435" y="340" font-size="12.5" fill="#5b6470">data</text>
+
+      <!-- Future phase (dashed box) -->
+      <rect x="620" y="440" width="530" height="70" rx="6" fill="none" stroke="#5b6470" stroke-width="1.6" stroke-dasharray="8 5" />
+      <text x="885" y="481" font-size="15" font-weight="600" fill="#5b6470" text-anchor="middle">Future phase: bus battery and grid export</text>
+      <line x1="725" y1="288" x2="725" y2="438" stroke="#5b6470" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrG)" />
+
+      <!-- Legend -->
+      <g font-size="12.5" fill="#1f242b">
+        <line x1="30" y1="530" x2="70" y2="530" stroke="#1f242b" stroke-width="2.2" />
+        <text x="78" y="534">Power</text>
+        <line x1="140" y1="530" x2="180" y2="530" stroke="#5b6470" stroke-width="1.6" stroke-dasharray="6 4" />
+        <text x="188" y="534">Data / future</text>
+      </g>
+    </svg>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* =====================================================================
+   SPEC - every dimension of the model, in mm. Change numbers here.
+   ===================================================================== */
+const SPEC = {
+  project: {
+    title: 'REMOVABLE SOLAR ROOF KIT',
+    subtitle: 'First prototype - general arrangement',
+    client: 'Sustainable Transportation Project, Kelowna BC',
+  },
+  module: {            // part 1 (x2)
+    length: 1000,      // long edge, across the vehicle (Z)
+    width: 550,        // short edge, along the vehicle (X)
+    thickness: 30,
+    gap: 20,           // gap between the two modules
+    frameWidth: 25,    // visible aluminium frame rim
+    cellsLong: 9, cellsShort: 4, cellGap: 4, busbarsPerCell: 3,
+    powerW: 100,
+  },
+  crossbar: { length: 1200, width: 70, height: 25, cornerRadius: 9, spacing: 700 },   // part 2 (x2)
+  clamp:    { width: 80, length: 60, height: 50, gripDepth: 25, padThickness: 4 },  // part 3 (x4); width = across rail
+  fastener: { diameter: 20, height: 14 },                                           // part 4 (x8, 4 per module)
+  rail:     { length: 1200, width: 40, height: 30, spacing: 1100, raise: 40,        // part 5 (x2)
+              footLength: 60, footWidth: 30 },                                      // end feet carry the rail above the roof
+  controller: { length: 150, width: 100, height: 40, finHeight: 12, finCount: 9, finThickness: 3 }, // part 6
+  battery:  { length: 200, width: 165, height: 170, terminalDiameter: 16, terminalHeight: 18 },      // part 7
+  monitor:  { width: 90, height: 60, depth: 20, screenMargin: 9 },                  // part 8
+  cable:    { radius: 4, signalRadius: 2.5, laneSpacing: 12, bendRadius: 25 },      // part 9
+  vehicle: {           // simplified compact SUV, context only
+    length: 4500, width: 1800, height: 1550,
+    groundClearance: 320, wheelRadius: 340, wheelWidth: 220, wheelBase: 2700,
+    cargoFloorHeight: 650, cargoFloorLength: 950, cargoFloorThickness: 20,
+    opacity: 0.13,
+  },
+  layout: {
+    arrayCentreX: -650,  // X position of the array centre on the roof
+    electronicsX: -1850, // X of controller / battery / monitor in the cargo area
+    controllerZ: -40, batteryZ: 260, monitorZ: -230,
+  },
+  explode: { step: 160 },   // mm of lift per assembly level at slider = 1
+};
+
+/* ---------------------------------------------------------------------
+   Derived positions (all computed from SPEC so the stack stays touching)
+   --------------------------------------------------------------------- */
+function derive() {
+  const S = SPEC, D = {};
+  D.x0 = -S.vehicle.length / 2;                  // rear of vehicle
+  D.roofY = S.vehicle.height;                    // roof surface
+  D.roofRearX = D.x0 + 0.05 * S.vehicle.length;  // rear end of flat roof
+  D.rearKneeY = 0.62 * S.vehicle.height;         // where rear glass meets tailgate
+  D.railBottom = D.roofY + S.rail.raise;
+  D.railTop = D.railBottom + S.rail.height;
+  D.railZ = S.rail.spacing / 2;
+  D.clampBottom = D.railTop - S.clamp.gripDepth; // clamp legs wrap the rail sides
+  D.clampTop = D.clampBottom + S.clamp.height;
+  D.crossbarBottom = D.clampTop;                 // crossbar sits on clamps
+  D.crossbarTop = D.crossbarBottom + S.crossbar.height;
+  D.moduleBottom = D.crossbarTop;                // modules sit on crossbars
+  D.moduleTop = D.moduleBottom + S.module.thickness;
+  D.xc = S.layout.arrayCentreX;
+  const pitch = (S.module.width + S.module.gap) / 2;
+  D.moduleX = [D.xc + pitch, D.xc - pitch];      // [front, rear]
+  D.crossbarX = [D.xc + S.crossbar.spacing / 2, D.xc - S.crossbar.spacing / 2];
+  D.arrayLength = 2 * S.module.width + S.module.gap;
+  D.floorY = S.vehicle.cargoFloorHeight;
+  D.cx = S.layout.electronicsX;
+  return D;
+}
+const D = derive();
+
+/* ---------------------------------------------------------------------
+   Parts list (balloon numbers 1-9)
+   --------------------------------------------------------------------- */
+const m = SPEC.module, cb = SPEC.crossbar, cl = SPEC.clamp, fa = SPEC.fastener, ra = SPEC.rail,
+      ct = SPEC.controller, bt = SPEC.battery, mo = SPEC.monitor;
+const PARTS = [
+  { id: 1, name: 'Solar module', qty: 2, swatch: '#cfd4da',
+    dims: `${m.length} × ${m.width} × ${m.thickness}`,
+    notes: `${m.cellsLong} × ${m.cellsShort} cell grid, ${m.gap} mm gap between modules, ${m.powerW} W each`,
+    material: 'Silver anodized aluminium frame; dark blue monocrystalline cells with busbars' },
+  { id: 2, name: 'Crossbar', qty: 2, swatch: '#3a3e44',
+    dims: `${cb.length} long, ${cb.width} × ${cb.height} rounded profile`,
+    notes: `${cb.spacing} mm apart (centre to centre)`, material: 'Black anodized aluminium' },
+  { id: 3, name: 'Roof-rail clamp (foot)', qty: 4, swatch: '#8f9cab',
+    dims: `${cl.width} × ${cl.length} × ${cl.height}`, notes: 'One at each crossbar end, wraps the rail',
+    material: 'Aluminium body, black rubber pad on rail contact faces' },
+  { id: 4, name: 'Quick-release fastener', qty: 8, swatch: '#141518',
+    dims: `Ø${fa.diameter} knob × ${fa.height} high`, notes: '4 per module, on frame corners', material: 'Black' },
+  { id: 5, name: 'Roof rail (vehicle)', qty: 2, swatch: '#aaa59c',
+    dims: `${ra.length} × ${ra.width} × ${ra.height}`,
+    notes: `${ra.spacing} mm apart c/c, raised ${ra.raise} mm above roof (vehicle context)`, material: 'Silver-grey' },
+  { id: 6, name: 'MPPT charge controller', qty: 1, swatch: '#4c525b',
+    dims: `${ct.length} × ${ct.width} × ${ct.height}`, notes: 'Heat-sink fins on top', material: 'Dark grey' },
+  { id: 7, name: 'LiFePO4 battery 12 V 50 Ah', qty: 1, swatch: '#35423b',
+    dims: `${bt.length} × ${bt.width} × ${bt.height}`, notes: 'Two terminals (+/−)', material: 'Matte dark body' },
+  { id: 8, name: 'Monitor display', qty: 1, swatch: '#1e2023',
+    dims: `${mo.width} × ${mo.height} × ${mo.depth}`, notes: 'Reads from the controller', material: 'Black with small screen' },
+  { id: 9, name: 'Cabling', qty: 'n/a', swatch: '#c0392b',
+    dims: 'n/a', notes: 'Modules → along roof edge → controller → battery and monitor',
+    material: 'Red (+) and black (−) cable' },
+];
+const ITEM_COUNT = PARTS.reduce((s, p) => s + (typeof p.qty === 'number' ? p.qty : 0), 0);
+
+/* ---------------------------------------------------------------------
+   Colours (muted engineering palette, one per part type)
+   --------------------------------------------------------------------- */
+const C = {
+  frame: 0xcfd4da, cell: '#1d3461', backsheet: '#d3dae2', busbar: '#c2cbd5',
+  crossbar: 0x3a3e44, clamp: 0x8f9cab, pad: 0x1b1b1d, fastener: 0x141518, rail: 0xaaa59c,
+  controller: 0x4c525b, battery: 0x35423b, terminal: 0xbdb6a8, monitor: 0x1e2023, screen: 0x9cc3b3,
+  red: 0xc0392b, black: 0x26282c,
+  vehicle: 0xd0d5db, vehicleEdge: 0x7f8893, edge: 0x1c1f24, highlight: 0xff7a00,
+};
+
+/* =====================================================================
+   Renderer, scene, cameras
+   ===================================================================== */
+const vp = document.getElementById('viewport');
+const overlay = document.getElementById('overlay');
+const octx = overlay.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);              // transparent: CSS gradient shows through
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+vp.insertBefore(renderer.domElement, overlay);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcdd2d8, 1.9));   // soft, matte lighting, no shadows
+const sun = new THREE.DirectionalLight(0xffffff, 1.3);
+sun.position.set(-0.6, 1, 0.8);
+scene.add(sun);
+
+const grid = new THREE.GridHelper(12000, 60, 0xc3c9d1, 0xdde1e6);   // 200 mm squares
+scene.add(grid);
+
+const ORTHO_H = 1000; // base half-height of the ortho frustum (zoom scales it)
+const orthoCam = new THREE.OrthographicCamera(-ORTHO_H, ORTHO_H, ORTHO_H, -ORTHO_H, 1, 80000);
+const perspCam = new THREE.PerspectiveCamera(30, 1, 10, 80000);
+let camera = orthoCam;
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = false;
+controls.screenSpacePanning = true;
+
+/* =====================================================================
+   Helpers: materials, part registry, edges
+   ===================================================================== */
+const partReg = {};   // id -> { mats:Set, edgeMat, meshes:[] }
+function reg(id) {
+  if (!partReg[id]) partReg[id] = { mats: new Set(), edgeMat: new THREE.LineBasicMaterial({ color: C.edge }), meshes: [] };
+  return partReg[id];
+}
+function mat(color, extra = {}) {
+  // Matte Lambert shading; polygonOffset pushes faces back so outlines draw cleanly on top
+  return new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...extra });
+}
+/** Add a mesh belonging to part `id`, with a thin dark outline (EdgesGeometry). */
+function addPart(id, geom, material, parent, { edges = true, threshold = 20, x = 0, y = 0, z = 0 } = {}) {
+  const mesh = new THREE.Mesh(geom, material);
+  mesh.position.set(x, y, z);
+  mesh.userData.part = id;
+  parent.add(mesh);
+  const r = reg(id);
+  (Array.isArray(material) ? material : [material]).forEach(mm => r.mats.add(mm));
+  r.meshes.push(mesh);
+  if (edges) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, threshold), r.edgeMat));
+  return mesh;
+}
+/** Extra outline segments (e.g. tangent edges on rounded profiles). pts = flat [x,y,z,...] pairs */
+function addLines(id, pts, parent) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const l = new THREE.LineSegments(g, reg(id).edgeMat);
+  parent.add(l);
+  return l;
+}
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------------------------------------------------------------------
+   Groups. Exploded view lifts each assembly level along +Y.
+   --------------------------------------------------------------------- */
+const G = {
+  vehicle: new THREE.Group(), rails: new THREE.Group(), clamps: new THREE.Group(),
+  crossbars: new THREE.Group(), modules: new THREE.Group(), fasteners: new THREE.Group(),
+  electronics: new THREE.Group(), cables: new THREE.Group(),
+};
+Object.values(G).forEach(g => scene.add(g));
+const EXPLODE_LEVEL = { rails: 0, clamps: 1, crossbars: 2, modules: 3, fasteners: 4 };
+const anchors = {};   // balloon anchor objects (children of the part's group, so they follow explode)
+function addAnchor(id, parent, x, y, z) { const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o); anchors[id] = o; }
+
+/* =====================================================================
+   1. Solar modules (frame + cell laminate)
+   ===================================================================== */
+function makeCellTexture() {
+  const px = 2;                                         // texture pixels per mm
+  const wmm = m.width - 2 * m.frameWidth, lmm = m.length - 2 * m.frameWidth;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(wmm * px); cv.height = Math.round(lmm * px);
+  const g = cv.getContext('2d');
+  g.scale(px, px);
+  g.fillStyle = C.backsheet; g.fillRect(0, 0, wmm, lmm);   // backsheet shows in the gaps
+  const nx = m.cellsShort, nz = m.cellsLong, gap = m.cellGap;
+  const cw = (wmm - (nx + 1) * gap) / nx, ch = (lmm - (nz + 1) * gap) / nz;
+  const k = Math.min(cw, ch) * 0.09;                    // pseudo-square cell chamfer
+  g.fillStyle = C.cell;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const x = gap + i * (cw + gap), y = gap + j * (ch + gap);
+    g.beginPath();
+    g.moveTo(x + k, y); g.lineTo(x + cw - k, y); g.lineTo(x + cw, y + k); g.lineTo(x + cw, y + ch - k);
+    g.lineTo(x + cw - k, y + ch); g.lineTo(x + k, y + ch); g.lineTo(x, y + ch - k); g.lineTo(x, y + k);
+    g.closePath(); g.fill();
+  }
+  // Thin busbar ribbons running along each cell string
+  g.strokeStyle = C.busbar; g.lineWidth = 1.2;
+  for (let i = 0; i < nx; i++) {
+    const x = gap + i * (cw + gap);
+    for (let b = 1; b <= m.busbarsPerCell; b++) {
+      const bx = x + (cw * b) / (m.busbarsPerCell + 1);
+      g.beginPath(); g.moveTo(bx, gap * 0.5); g.lineTo(bx, lmm - gap * 0.5); g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+function rectShape(w, h) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath();
+  return s;
+}
+function buildModules() {
+  // Frame: rectangular rim extruded to module thickness (shape in XZ, extruded up +Y)
+  const outer = rectShape(m.width, m.length);
+  const hole = rectShape(m.width - 2 * m.frameWidth, m.length - 2 * m.frameWidth);
+  outer.holes.push(hole);
+  const frameGeo = new THREE.ExtrudeGeometry(outer, { depth: m.thickness, bevelEnabled: false });
+  frameGeo.rotateX(-Math.PI / 2);                       // extrusion axis -> +Y
+  const frameMat = mat(C.frame);
+
+  // Laminate (glass + cells) filling the frame opening, top face textured
+  const lamT = 4;
+  const lamGeo = new THREE.BoxGeometry(m.width - 2 * m.frameWidth, lamT, m.length - 2 * m.frameWidth);
+  const sideMat = mat(0x2a3a55);
+  const topMat = mat(0xffffff, { map: makeCellTexture() });
+  const lamMats = [sideMat, sideMat, topMat, sideMat, sideMat, sideMat];
+
+  D.moduleX.forEach((x, i) => {
+    addPart(1, frameGeo, frameMat, G.modules, { x, y: D.moduleBottom, z: 0 });
+    addPart(1, lamGeo, lamMats, G.modules, { edges: false, x, y: D.moduleTop - 2 - lamT / 2, z: 0 });
+  });
+  addAnchor(1, G.modules, D.moduleX[0] + 60, D.moduleTop, -180);
+}
+
+/* =====================================================================
+   2. Crossbars (rounded 70 x 25 profile, running across the vehicle)
+   ===================================================================== */
+function roundedRectShape(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, 1.5 * Math.PI, false);
+  return s;
+}
+function buildCrossbars() {
+  const geo = new THREE.ExtrudeGeometry(roundedRectShape(cb.width, cb.height, cb.cornerRadius),
+    { depth: cb.length, bevelEnabled: false, curveSegments: 6 });
+  geo.translate(0, 0, -cb.length / 2);                  // centre on the vehicle centreline
+  const material = mat(C.crossbar);
+  const yc = D.crossbarBottom + cb.height / 2;
+  D.crossbarX.forEach(x => {
+    const bar = addPart(2, geo, material, G.crossbars, { threshold: 30, x, y: yc, z: 0 });
+    // tangent edges along the length so the rounded bar reads as a solid in line view
+    const hw = cb.width / 2, hh = cb.height / 2, t = hw - cb.cornerRadius, L = cb.length / 2, pts = [];
+    for (const sx of [-1, 1]) {
+      pts.push(sx * t, hh, -L, sx * t, hh, L);           // top tangent lines
+      pts.push(sx * t, -hh, -L, sx * t, -hh, L);         // bottom tangent lines
+      pts.push(sx * hw, 0, -L, sx * hw, 0, L);           // side silhouettes
+    }
+    addLines(2, pts, bar);
+  });
+  addAnchor(2, G.crossbars, D.crossbarX[1], D.crossbarTop, cb.length / 2 - 45);
+}
+
+/* =====================================================================
+   3. Roof-rail clamps: inverted-U aluminium body wrapping the rail,
+      black rubber pads on the faces that touch the rail
+   ===================================================================== */
+function buildClamps() {
+  const halfIn = ra.width / 2 + cl.padThickness;          // half-width of the slot
+  const slotH = cl.gripDepth + cl.padThickness;            // slot height
+  const s = new THREE.Shape();
+  s.moveTo(-cl.width / 2, 0); s.lineTo(-halfIn, 0); s.lineTo(-halfIn, slotH); s.lineTo(halfIn, slotH);
+  s.lineTo(halfIn, 0); s.lineTo(cl.width / 2, 0); s.lineTo(cl.width / 2, cl.height); s.lineTo(-cl.width / 2, cl.height);
+  s.closePath();
+  const bodyGeo = new THREE.ExtrudeGeometry(s, { depth: cl.length, bevelEnabled: false });
+  bodyGeo.translate(0, 0, -cl.length / 2);
+  bodyGeo.rotateY(Math.PI / 2);                            // profile across the rail (Z), length along rail (X)
+  const bodyMat = mat(C.clamp), padMat = mat(C.pad);
+  const topPad = new THREE.BoxGeometry(cl.length, cl.padThickness, ra.width);
+  const sidePad = new THREE.BoxGeometry(cl.length, slotH, cl.padThickness);
+
+  D.crossbarX.forEach(x => [-1, 1].forEach(side => {
+    const z = side * D.railZ;
+    addPart(3, bodyGeo, bodyMat, G.clamps, { x, y: D.clampBottom, z });
+    addPart(3, topPad, padMat, G.clamps, { x, y: D.railTop + cl.padThickness / 2, z });
+    addPart(3, sidePad, padMat, G.clamps, { x, y: D.clampBottom + slotH / 2, z: z - ra.width / 2 - cl.padThickness / 2 });
+    addPart(3, sidePad, padMat, G.clamps, { x, y: D.clampBottom + slotH / 2, z: z + ra.width / 2 + cl.padThickness / 2 });
+  }));
+  addAnchor(3, G.clamps, D.crossbarX[1], D.clampBottom + cl.height * 0.45, D.railZ + cl.width / 2);
+}
+
+/* =====================================================================
+   4. Quick-release fasteners: knobs on the module frame corners
+   ===================================================================== */
+function buildFasteners() {
+  const geo = new THREE.CylinderGeometry(fa.diameter / 2, fa.diameter / 2, fa.height, 24);
+  const material = mat(C.fastener);
+  const ox = m.width / 2 - m.frameWidth / 2, oz = m.length / 2 - m.frameWidth / 2;
+  D.moduleX.forEach(x => [-1, 1].forEach(sx => [-1, 1].forEach(sz =>
+    addPart(4, geo, material, G.fasteners, { x: x + sx * ox, y: D.moduleTop + fa.height / 2, z: sz * oz }))));
+  addAnchor(4, G.fasteners, D.moduleX[1] - ox, D.moduleTop + fa.height, oz);
+}
+
+/* =====================================================================
+   5. Roof rails (vehicle) with end feet standing on the roof
+   ===================================================================== */
+function buildRails() {
+  const railGeo = new THREE.BoxGeometry(ra.length, ra.height, ra.width);
+  const footGeo = new THREE.BoxGeometry(ra.footLength, ra.raise, ra.footWidth);
+  const material = mat(C.rail);
+  [-1, 1].forEach(side => {
+    const z = side * D.railZ;
+    addPart(5, railGeo, material, G.rails, { x: D.xc, y: D.railBottom + ra.height / 2, z });
+    [-1, 1].forEach(e => addPart(5, footGeo, material, G.rails,
+      { x: D.xc + e * (ra.length / 2 - ra.footLength / 2), y: D.roofY + ra.raise / 2, z }));
+  });
+  addAnchor(5, G.rails, D.xc - ra.length / 2 + 140, D.railTop - ra.height / 2, D.railZ + ra.width / 2);
+}
+
+/* =====================================================================
+   6-8. Electronics in the cargo area (sitting on the cargo floor)
+   ===================================================================== */
+const E = {};   // electronics positions, used by the cable routing
+function buildElectronics() {
+  const fy = D.floorY;
+  // 6. MPPT controller: body + heat-sink fins on top
+  E.ctrl = { x: D.cx, z: SPEC.layout.controllerZ };
+  const bodyH = ct.height - ct.finHeight;
+  const cMat = mat(C.controller);
+  addPart(6, new THREE.BoxGeometry(ct.length, bodyH, ct.width), cMat, G.electronics, { x: E.ctrl.x, y: fy + bodyH / 2, z: E.ctrl.z });
+  const finGeo = new THREE.BoxGeometry(ct.length - 10, ct.finHeight, ct.finThickness);
+  const span = ct.width - 20;
+  for (let i = 0; i < ct.finCount; i++) {
+    const z = E.ctrl.z - span / 2 + (span * i) / (ct.finCount - 1);
+    addPart(6, finGeo, cMat, G.electronics, { x: E.ctrl.x, y: fy + bodyH + ct.finHeight / 2, z });
+  }
+  addAnchor(6, G.electronics, E.ctrl.x, fy + ct.height, E.ctrl.z);
+
+  // 7. Battery with two terminals
+  E.bat = { x: D.cx, z: SPEC.layout.batteryZ, top: fy + bt.height };
+  addPart(7, new THREE.BoxGeometry(bt.length, bt.height, bt.width), mat(C.battery), G.electronics, { x: E.bat.x, y: fy + bt.height / 2, z: E.bat.z });
+  const termGeo = new THREE.CylinderGeometry(bt.terminalDiameter / 2, bt.terminalDiameter / 2, bt.terminalHeight, 20);
+  const termMat = mat(C.terminal);
+  E.bat.term = [{ x: E.bat.x - 55, z: E.bat.z - 45 }, { x: E.bat.x + 55, z: E.bat.z - 45 }];   // [+, −]
+  E.bat.term.forEach(t => addPart(7, termGeo, termMat, G.electronics, { x: t.x, y: E.bat.top + bt.terminalHeight / 2, z: t.z }));
+  addAnchor(7, G.electronics, E.bat.x + 40, E.bat.top, E.bat.z + 30);
+
+  // 8. Monitor: upright, screen facing the tailgate (−X)
+  E.mon = { x: D.cx, z: SPEC.layout.monitorZ };
+  addPart(8, new THREE.BoxGeometry(mo.depth, mo.height, mo.width), mat(C.monitor), G.electronics, { x: E.mon.x, y: fy + mo.height / 2, z: E.mon.z });
+  const scr = new THREE.BoxGeometry(1, mo.height - 2 * mo.screenMargin, mo.width - 2 * mo.screenMargin);
+  addPart(8, scr, mat(C.screen), G.electronics, { x: E.mon.x - mo.depth / 2 - 0.5, y: fy + mo.height / 2 + 2, z: E.mon.z });
+  addAnchor(8, G.electronics, E.mon.x - mo.depth / 2, fy + mo.height, E.mon.z - 20);
+}
+
+/* =====================================================================
+   9. Cabling - tubes along rounded polylines (rebuilt when exploding)
+   ===================================================================== */
+function roundedPath(pts, r) {
+  const path = new THREE.CurvePath();
+  let prev = pts[0].clone();
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], da = pts[i - 1].clone().sub(p), db = pts[i + 1].clone().sub(p);
+    const p1 = p.clone().add(da.setLength(Math.min(r, da.length() / 2)));
+    const p2 = p.clone().add(db.setLength(Math.min(r, db.length() / 2)));
+    if (prev.distanceTo(p1) > 0.01) path.add(new THREE.LineCurve3(prev, p1));
+    path.add(new THREE.QuadraticBezierCurve3(p1, p.clone(), p2));
+    prev = p2;
+  }
+  path.add(new THREE.LineCurve3(prev, pts[pts.length - 1].clone()));
+  return path;
+}
+const cableMat = { red: mat(C.red), black: mat(C.black) };
+reg(9).mats.add(cableMat.red); reg(9).mats.add(cableMat.black);
+function tube(pts, radius, material) {
+  const path = roundedPath(pts, SPEC.cable.bendRadius);
+  const segs = Math.min(800, Math.max(20, Math.round(path.getLength() / 12)));
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, segs, radius, 12, false), material);
+  mesh.userData.part = 9;
+  G.cables.add(mesh);
+}
+function buildCables(moduleLift = 0) {
+  G.cables.children.forEach(c => c.geometry.dispose());
+  G.cables.clear();
+  const S = SPEC, r = S.cable.radius, lane = S.cable.laneSpacing, fy = D.floorY;
+  const H = D.roofY, x0 = D.x0;
+  const zEdge = S.vehicle.width / 2 - 70;                     // run along the roof edge
+  // outward normal of the rear glass (from tailgate knee up to roof rear corner)
+  const sl = new THREE.Vector2(D.roofRearX - x0, H - D.rearKneeY).normalize();
+  const n = new THREE.Vector2(-sl.y, sl.x);
+  const yMod = D.moduleBottom + moduleLift + 10;
+  const ctrl = E.ctrl;
+
+  // Modules -> roof edge -> down the rear -> cargo floor -> controller (−X face)
+  [0, 1].forEach(k => {
+    const xs = D.moduleX[1] - 150 - k * lane;                  // leaves the rear module's side frame
+    const z = zEdge - k * lane;
+    const xf = x0 + 90 - k * lane;                             // floor run, just inside the tailgate
+    const zc = ctrl.z + (k ? -12 : 12);
+    tube([
+      V(xs, yMod, m.length / 2),
+      V(xs, yMod, m.length / 2 + 50),
+      V(xs, H + r, z),
+      V(D.roofRearX, H + r, z),
+      V(x0 + n.x * r, D.rearKneeY + n.y * r, z),
+      V(x0 - r, fy + 80, z),
+      V(xf, fy + r, z),
+      V(xf, fy + r, zc),
+      V(ctrl.x - ct.length / 2 - 30, fy + r, zc),
+      V(ctrl.x - ct.length / 2, fy + 12, zc),
+    ], r, k ? cableMat.black : cableMat.red);
+  });
+
+  // Controller (+Z face) -> battery terminals
+  const bat = E.bat, faceZ = bat.z - bt.width / 2;
+  [0, 1].forEach(k => {
+    const t = bat.term[k], x = t.x;
+    tube([
+      V(x, fy + 12, ctrl.z + ct.width / 2),
+      V(x, fy + r, ctrl.z + ct.width / 2 + 25),
+      V(x, fy + r, faceZ - r),
+      V(x, bat.top - 20, faceZ - r),
+      V(x, bat.top + r, faceZ + 15),
+      V(x, bat.top + r, t.z - bt.terminalDiameter / 2 - 14),
+      V(x, bat.top + bt.terminalHeight / 2, t.z - bt.terminalDiameter / 2),
+    ], r, k ? cableMat.black : cableMat.red);
+  });
+
+  // Controller (−Z face) -> monitor (+Z side)
+  const rs = S.cable.signalRadius, mon = E.mon;
+  [0, 1].forEach(k => {
+    const x = mon.x + (k ? 5 : -5);
+    tube([
+      V(x, fy + 12, ctrl.z - ct.width / 2),
+      V(x, fy + rs, ctrl.z - ct.width / 2 - 20),
+      V(x, fy + rs, mon.z + mo.width / 2 + 20),
+      V(x, fy + 12, mon.z + mo.width / 2),
+    ], rs, k ? cableMat.black : cableMat.red);
+  });
+  reg(9).meshes = G.cables.children.slice();
+}
+
+/* =====================================================================
+   Vehicle context: extruded side profile, wheels, cargo floor (ghosted)
+   ===================================================================== */
+function buildVehicle() {
+  const v = SPEC.vehicle, L = v.length, H = v.height, W = v.width;
+  const x0 = -L / 2, x1 = L / 2, yb = v.groundClearance, wr = v.wheelRadius, arch = wr + 40;
+  const xr = -v.wheelBase / 2, xf = v.wheelBase / 2;
+  const s = Math.asin(THREE.MathUtils.clamp((yb - wr) / arch, -1, 1)), dx = arch * Math.cos(s);
+  const sh = new THREE.Shape();
+  sh.moveTo(x0, yb);
+  sh.lineTo(xr - dx, yb); sh.absarc(xr, wr, arch, Math.PI - s, s, true);   // rear wheel arch
+  sh.lineTo(xf - dx, yb); sh.absarc(xf, wr, arch, Math.PI - s, s, true);   // front wheel arch
+  sh.lineTo(x1, yb);
+  sh.lineTo(x1, 0.58 * H);                 // front face
+  sh.lineTo(x1 - 0.03 * L, 0.62 * H);      // nose
+  sh.lineTo(x0 + 0.78 * L, 0.68 * H);      // hood
+  sh.lineTo(x0 + 0.62 * L, H);             // windscreen
+  sh.lineTo(D.roofRearX, H);               // flat roof
+  sh.lineTo(x0, D.rearKneeY);              // rear glass
+  sh.closePath();                          // tailgate
+  const bodyGeo = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false, curveSegments: 28 });
+  bodyGeo.translate(0, 0, -W / 2);
+
+  const ghost = new THREE.MeshLambertMaterial({ color: C.vehicle, transparent: true, opacity: v.opacity, depthWrite: false, side: THREE.DoubleSide });
+  const ghostDark = new THREE.MeshLambertMaterial({ color: 0x9aa1aa, transparent: true, opacity: 0.22, depthWrite: false });
+  const edgeMat = new THREE.LineBasicMaterial({ color: C.vehicleEdge, transparent: true, opacity: 0.75 });
+  const add = (geo, material, x, y, z) => {
+    const mesh = new THREE.Mesh(geo, material); mesh.position.set(x, y, z); mesh.renderOrder = 2;
+    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), edgeMat));
+    G.vehicle.add(mesh);
+  };
+  add(bodyGeo, ghost, 0, 0, 0);
+  const wheelGeo = new THREE.CylinderGeometry(wr, wr, v.wheelWidth, 40);
+  wheelGeo.rotateX(Math.PI / 2);
+  const wz = W / 2 - v.wheelWidth / 2 - 30;
+  [xr, xf].forEach(x => [-1, 1].forEach(sz => add(wheelGeo, ghostDark, x, wr, sz * wz)));
+  // cargo floor (electronics stand on it)
+  add(new THREE.BoxGeometry(v.cargoFloorLength, v.cargoFloorThickness, W - 2), ghostDark,
+      x0 + v.cargoFloorLength / 2, D.floorY - v.cargoFloorThickness / 2, 0);
+}
+
+buildVehicle(); buildRails(); buildClamps(); buildCrossbars(); buildModules(); buildFasteners();
+buildElectronics(); buildCables(0);
+addAnchor(9, G.electronics, (D.moduleX[1] - 150 + D.roofRearX) / 2 - 80, D.roofY + SPEC.cable.radius * 2, SPEC.vehicle.width / 2 - 70);
+
+/* =====================================================================
+   Dimensions (drawn in 2D from projected 3D points)
+   a, b = measured points; o = offset of the dimension line from the part
+   ===================================================================== */
+const yT = D.moduleTop, xc = D.xc, hl = m.length / 2, aL = D.arrayLength / 2;
+const DIMS = [
+  // module 1000 x 550 (rear module)
+  { text: `${m.length}`, group: 'modules', a: V(xc - aL, yT, -hl), b: V(xc - aL, yT, hl), o: V(-230, 0, 0) },
+  { text: `${m.width}`, group: 'modules', a: V(xc - aL, yT, -hl), b: V(D.moduleX[1] + m.width / 2, yT, -hl), o: V(0, 0, -200) },
+  // module thickness 30 (front-left corner)
+  { text: `${m.thickness}`, group: 'modules', a: V(xc + aL, D.moduleBottom, -hl), b: V(xc + aL, yT, -hl), o: V(0, 0, -150), small: true },
+  // array 1120 x 1000 (1000 shown as reference dimension)
+  { text: `${D.arrayLength}`, group: 'modules', a: V(xc - aL, yT, hl), b: V(xc + aL, yT, hl), o: V(0, 0, 330), label: 'array' },
+  { text: `(${m.length})`, group: 'modules', a: V(xc + aL, yT, -hl), b: V(xc + aL, yT, hl), o: V(200, 0, 0), label: 'array' },
+  // crossbar length 1200 (rear crossbar) and spacing 700
+  { text: `${cb.length}`, group: 'crossbars', a: V(D.crossbarX[1], D.crossbarTop, -cb.length / 2), b: V(D.crossbarX[1], D.crossbarTop, cb.length / 2), o: V(-560, 0, 0), label: 'crossbar' },
+  { text: `${cb.spacing}`, group: 'crossbars', a: V(D.crossbarX[1], D.crossbarTop, cb.length / 2), b: V(D.crossbarX[0], D.crossbarTop, cb.length / 2), o: V(0, 0, 110), label: 'c/c' },
+  // rail spacing 1100 (front end of rails)
+  { text: `${ra.spacing}`, group: 'rails', a: V(xc + ra.length / 2, D.railTop, -D.railZ), b: V(xc + ra.length / 2, D.railTop, D.railZ), o: V(360, 0, 0), label: 'rails c/c' },
+];
+
+/* =====================================================================
+   State, explode, visibility, highlight, x-ray
+   ===================================================================== */
+const state = { explode: 0, showDims: true, showBalloons: true, xray: false, showVehicle: true, showElec: true,
+                view: 'iso', hover: null, sel: null };
+const explodeY = lvl => state.explode * SPEC.explode.step * lvl;
+function applyExplode() {
+  for (const k in EXPLODE_LEVEL) G[k].position.y = explodeY(EXPLODE_LEVEL[k]);
+  buildCables(explodeY(EXPLODE_LEVEL.modules));
+  applyXray(); applyHighlight();
+}
+function partVisible(id) { return id >= 6 ? state.showElec : true; }
+function applyHighlight() {
+  for (const id in partReg) {
+    const on = +id === state.hover || +id === state.sel;
+    partReg[id].mats.forEach(mm => mm.emissive.setHex(on ? 0x6a3200 : 0x000000));
+    partReg[id].edgeMat.color.setHex(on ? C.highlight : C.edge);
+  }
+  document.querySelectorAll('#partsTable tr').forEach(tr => tr.classList.toggle('sel', +tr.dataset.id === state.sel));
+}
+function applyXray() {
+  for (const id in partReg) partReg[id].mats.forEach(mm => {
+    mm.transparent = state.xray; mm.opacity = state.xray ? 0.16 : 1; mm.depthWrite = !state.xray; mm.needsUpdate = true;
+  });
+}
+
+/* =====================================================================
+   Camera views & fitting
+   ===================================================================== */
+const VIEWS = {
+  iso:   { dir: V(-1, 1, 1).normalize(), name: 'Isometric' },
+  top:   { dir: V(0, 1, 0.0005).normalize(), name: 'Top' },
+  front: { dir: V(1, 0, 0), name: 'Front' },
+  side:  { dir: V(0, 0, 1), name: 'Side (right)' },
+};
+const MARGIN = { l: 80, r: 80, t: 70, b: 150 };   // px kept clear for balloons and title block
+
+function fitBox() {
+  const box = new THREE.Box3();
+  ['rails', 'clamps', 'crossbars', 'modules', 'fasteners'].forEach(k => box.expandByObject(G[k]));
+  if (state.showElec) { box.expandByObject(G.electronics); box.expandByObject(G.cables); }
+  box.min.x -= 380; box.max.x += 380; box.min.z -= 330; box.max.z += 330;   // room for dimensions
+  return box;
+}
+function setView(key, animate = false) {
+  state.view = key;
+  const dir = VIEWS[key].dir, box = fitBox(), center = box.getCenter(V(0, 0, 0));
+  const W = vp.clientWidth, H = vp.clientHeight;
+  // Build a temporary camera basis looking along -dir
+  const tmp = new THREE.PerspectiveCamera();
+  tmp.position.copy(center).addScaledVector(dir, 10000); tmp.lookAt(center); tmp.updateMatrixWorld();
+  const inv = tmp.matrixWorldInverse;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const p = V(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(inv);
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  const mmPerPx = Math.max((maxX - minX) / (W - MARGIN.l - MARGIN.r), (maxY - minY) / (H - MARGIN.t - MARGIN.b));
+  const right = V(0, 0, 0).setFromMatrixColumn(tmp.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(tmp.matrixWorld, 1);
+  const target = center.clone()
+    .addScaledVector(right, (minX + maxX) / 2 - ((MARGIN.l - MARGIN.r) / 2) * mmPerPx)
+    .addScaledVector(up, (minY + maxY) / 2 + ((MARGIN.b - MARGIN.t) / 2) * mmPerPx);
+  const visH = H * mmPerPx;
+  if (camera.isOrthographicCamera) {
+    camera.position.copy(target).addScaledVector(dir, 20000);
+    camera.zoom = (2 * ORTHO_H) / visH;
+  } else {
+    const d = visH / 2 / Math.tan(THREE.MathUtils.degToRad(perspCam.fov / 2));
+    camera.position.copy(target).addScaledVector(dir, d);
+  }
+  camera.up.set(0, 1, 0);
+  controls.target.copy(target);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+  controls.update();
+  document.querySelectorAll('#viewBtns button').forEach(b => b.classList.toggle('on', b.dataset.view === key));
+}
+function toggleProjection() {
+  const t = controls.target, fovT = Math.tan(THREE.MathUtils.degToRad(perspCam.fov / 2));
+  const dir = camera.position.clone().sub(t).normalize();
+  if (camera.isOrthographicCamera) {
+    const visH = (2 * ORTHO_H) / orthoCam.zoom;
+    perspCam.position.copy(t).addScaledVector(dir, visH / 2 / fovT);
+    camera = perspCam;
+  } else {
+    const dist = perspCam.position.distanceTo(t);
+    orthoCam.zoom = (2 * ORTHO_H) / (2 * dist * fovT);
+    orthoCam.position.copy(t).addScaledVector(dir, 20000);
+    camera = orthoCam;
+  }
+  camera.up.set(0, 1, 0); camera.lookAt(t); camera.updateProjectionMatrix();
+  controls.object = camera; controls.update();
+  document.getElementById('projBtn').textContent = camera.isOrthographicCamera ? 'Orthographic' : 'Perspective';
+}
+function resize() {
+  const W = vp.clientWidth, H = vp.clientHeight;
+  if (!W || !H) return;
+  renderer.setSize(W, H, false);
+  const a = W / H;
+  orthoCam.left = -ORTHO_H * a; orthoCam.right = ORTHO_H * a; orthoCam.top = ORTHO_H; orthoCam.bottom = -ORTHO_H;
+  orthoCam.updateProjectionMatrix();
+  perspCam.aspect = a; perspCam.updateProjectionMatrix();
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  overlay.width = Math.round(W * dpr); overlay.height = Math.round(H * dpr);
+}
+
+/* =====================================================================
+   2D overlay: dimensions, balloon callouts, title block
+   ===================================================================== */
+const FONT = '"Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const DIM_COLOR = '#1f3b5c';
+function toScreen(v, W, H) {
+  const p = v.clone().project(camera);
+  return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H, z: p.z };
+}
+function line(ctx, a, b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+function arrowHead(ctx, tip, from, size = 9) {
+  const dx = tip.x - from.x, dy = tip.y - from.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, w = size * 0.32;
+  ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+  ctx.lineTo(tip.x - ux * size - uy * w, tip.y - uy * size + ux * w);
+  ctx.lineTo(tip.x - ux * size + uy * w, tip.y - uy * size - ux * w);
+  ctx.closePath(); ctx.fill();
+}
+function labelBox(ctx, text, x, y, color, sub) {
+  ctx.font = `600 13px ${FONT}`;
+  const tw = ctx.measureText(text).width;
+  let sw = 0;
+  if (sub) { ctx.font = `400 11px ${FONT}`; sw = ctx.measureText(sub).width + 5; }
+  const w = tw + sw + 8, h = 18;
+  ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = `600 13px ${FONT}`; ctx.fillText(text, x - w / 2 + 4, y + 0.5);
+  if (sub) { ctx.font = `400 11px ${FONT}`; ctx.fillStyle = '#5b6470'; ctx.fillText(sub, x - w / 2 + 4 + tw + 5, y + 1); }
+}
+function drawDim(ctx, d, W, H) {
+  const off = V(0, explodeY(EXPLODE_LEVEL[d.group]), 0);
+  const A = d.a.clone().add(off), B = d.b.clone().add(off), n = d.o.clone().normalize();
+  const A1 = A.clone().add(d.o), B1 = B.clone().add(d.o);
+  const S = v => toScreen(v, W, H);
+  const pa = S(A1), pb = S(B1);
+  const len = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+  if (len < 4) return;                                    // dimension seen end-on in this view
+  ctx.strokeStyle = DIM_COLOR; ctx.fillStyle = DIM_COLOR; ctx.lineWidth = 0.9;
+  // extension lines: small gap from the part, slight overshoot past the dimension line
+  line(ctx, S(A.clone().addScaledVector(n, 8)), S(A1.clone().addScaledVector(n, 28)));
+  line(ctx, S(B.clone().addScaledVector(n, 8)), S(B1.clone().addScaledVector(n, 28)));
+  const ux = (pb.x - pa.x) / len, uy = (pb.y - pa.y) / len;
+  // direction to push the text (projected offset direction, away from the part)
+  const po = S(A1.clone().addScaledVector(n, 100));
+  let nx = po.x - pa.x, ny = po.y - pa.y, nl = Math.hypot(nx, ny);
+  if (nl < 1) { nx = -uy; ny = ux; nl = 1; }
+  nx /= nl; ny /= nl;
+  if (len > 30) {
+    line(ctx, pa, pb);
+    arrowHead(ctx, pa, pb); arrowHead(ctx, pb, pa);
+    const mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+    labelBox(ctx, d.text, mx + nx * 11, my + ny * 11, DIM_COLOR, d.label);
+  } else {
+    // short dimension: arrows outside, pointing in; text beside
+    const t = 18;
+    line(ctx, { x: pa.x - ux * t, y: pa.y - uy * t }, { x: pb.x + ux * t, y: pb.y + uy * t });
+    arrowHead(ctx, pa, { x: pa.x - ux * t, y: pa.y - uy * t });
+    arrowHead(ctx, pb, { x: pb.x + ux * t, y: pb.y + uy * t });
+    labelBox(ctx, d.text, pb.x + ux * (t + 16), pb.y + uy * (t + 12), DIM_COLOR, d.label);
+  }
+}
+let lastBalloons = [];
+function layoutBalloons(W, H) {
+  const items = [];
+  PARTS.forEach(p => {
+    if (!partVisible(p.id) || !anchors[p.id]) return;
+    const s = toScreen(anchors[p.id].getWorldPosition(V(0, 0, 0)), W, H);
+    if (s.z > 1 || s.z < -1) return;
+    items.push({ id: p.id, ax: s.x, ay: s.y });
+  });
+  if (!items.length) return [];
+  const cx = items.reduce((s, i) => s + i.ax, 0) / items.length, cy = items.reduce((s, i) => s + i.ay, 0) / items.length;
+  const R = 62, minD = 34;
+  items.forEach(i => {
+    let dx = i.ax - cx, dy = i.ay - cy, l = Math.hypot(dx, dy);
+    if (l < 1) { dx = 0.7; dy = -0.7; l = 1; }
+    i.x = i.ax + (dx / l) * R; i.y = i.ay + (dy / l) * R;
+  });
+  const tb = titleRect(W, H);
+  for (let it = 0; it < 80; it++) {
+    for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
+      const A = items[a], B = items[b];
+      let dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy);
+      if (l < minD) { if (l < 0.01) { dx = 1; dy = 0; l = 1; } const push = (minD - l) / 2; A.x -= dx / l * push; A.y -= dy / l * push; B.x += dx / l * push; B.y += dy / l * push; }
+    }
+    items.forEach(i => {   // keep balloons off every anchor point and inside the viewport
+      items.forEach(j => { const dx = i.x - j.ax, dy = i.y - j.ay, l = Math.hypot(dx, dy); if (l < 24 && l > 0.01) { i.x += dx / l * (24 - l) * 0.5; i.y += dy / l * (24 - l) * 0.5; } });
+      i.x = Math.min(W - 18, Math.max(18, i.x)); i.y = Math.min(H - 18, Math.max(18, i.y));
+      if (i.x > tb.x - 16 && i.y > tb.y - 16) i.y = tb.y - 16;
+    });
+  }
+  return items;
+}
+function drawBalloons(ctx, W, H) {
+  const items = layoutBalloons(W, H);
+  lastBalloons = items;
+  items.forEach(i => {
+    const hot = i.id === state.hover || i.id === state.sel, col = hot ? '#e07000' : '#1f242b', r = 13;
+    const dx = i.x - i.ax, dy = i.y - i.ay, l = Math.hypot(dx, dy) || 1;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+    line(ctx, { x: i.ax, y: i.ay }, { x: i.x - dx / l * r, y: i.y - dy / l * r });   // leader line
+    ctx.beginPath(); ctx.arc(i.ax, i.ay, 2.6, 0, Math.PI * 2); ctx.fill();              // anchor dot
+    ctx.beginPath(); ctx.arc(i.x, i.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = hot ? '#fff1e3' : '#ffffff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = col; ctx.font = `700 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(i.id), i.x, i.y + 0.5);
+  });
+}
+function titleRect(W, H) { const w = 340, h = 112; return { x: W - w - 14, y: H - h - 14, w, h }; }
+function drawTitleBlock(ctx, W, H) {
+  const r = titleRect(W, H), P = SPEC.project;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.strokeStyle = '#1f242b'; ctx.lineWidth = 1.4; ctx.strokeRect(r.x, r.y, r.w, r.h);
+  ctx.lineWidth = 0.8;
+  const row1 = r.y + 52, row2 = r.y + 82, mid = r.x + r.w / 2;
+  line(ctx, { x: r.x, y: row1 }, { x: r.x + r.w, y: row1 });
+  line(ctx, { x: r.x, y: row2 }, { x: r.x + r.w, y: row2 });
+  line(ctx, { x: mid, y: row1 }, { x: mid, y: r.y + r.h });
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#1f242b';
+  ctx.font = `700 14px ${FONT}`; ctx.fillText(P.title, r.x + 10, r.y + 21);
+  ctx.font = `400 11.5px ${FONT}`; ctx.fillStyle = '#3b424b';
+  ctx.fillText(P.subtitle, r.x + 10, r.y + 37);
+  ctx.fillText(P.client, r.x + 10, r.y + 49 - 1);
+  const cell = (label, value, x, y) => {
+    ctx.fillStyle = '#5b6470'; ctx.font = `400 9.5px ${FONT}`; ctx.fillText(label, x + 8, y + 11);
+    ctx.fillStyle = '#1f242b'; ctx.font = `600 12px ${FONT}`; ctx.fillText(value, x + 8, y + 25);
+  };
+  cell('UNITS', 'Units: mm', r.x, row1);
+  cell('SCALE', 'Scale: NTS', mid, row1);
+  cell('PART COUNT', `${PARTS.length} types, ${ITEM_COUNT} items + cabling`, r.x, row2);
+  cell('VIEW', `${VIEWS[state.view].name}, ${camera.isOrthographicCamera ? 'ortho' : 'persp'}${state.explode > 0 ? ', exploded' : ''}`, mid, row2);
+}
+function drawOverlay(ctx, W, H, s) {
+  ctx.save();
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (state.showDims) DIMS.forEach(d => drawDim(ctx, d, W, H));
+  if (state.showBalloons) drawBalloons(ctx, W, H);
+  drawTitleBlock(ctx, W, H);
+  ctx.restore();
+}
+
+/* =====================================================================
+   Render loop
+   ===================================================================== */
+function frame() {
+  controls.update();
+  renderer.render(scene, camera);
+  drawOverlay(octx, vp.clientWidth, vp.clientHeight, overlay.width / Math.max(1, vp.clientWidth));
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   UI wiring
+   ===================================================================== */
+const table = document.getElementById('partsTable');
+PARTS.forEach(p => {
+  const tr = document.createElement('tr');
+  tr.dataset.id = p.id;
+  tr.innerHTML = `<td style="width:26px"><span class="ball">${p.id}</span></td><td><span class="sw" style="background:${p.swatch}"></span>${p.name}</td><td class="q">${typeof p.qty === 'number' ? '× ' + p.qty : p.qty}</td>`;
+  tr.addEventListener('mouseenter', () => { state.hover = p.id; applyHighlight(); });
+  tr.addEventListener('mouseleave', () => { state.hover = null; applyHighlight(); });
+  tr.addEventListener('click', () => selectPart(state.sel === p.id ? null : p.id));
+  table.appendChild(tr);
+});
+const info = document.getElementById('info');
+function selectPart(id) {
+  state.sel = id;
+  const p = PARTS.find(q => q.id === id);
+  info.innerHTML = p
+    ? `<b>${p.id}. ${p.name}</b><br><span class="k">Qty:</span> ${p.qty}<br><span class="k">Dimensions (mm):</span> ${p.dims}<br><span class="k">Material:</span> ${p.material}<br><span class="k">Note:</span> ${p.notes}`
+    : '<span class="k">Hover a part to highlight it; click for its dimensions and material.</span>';
+  applyHighlight();
+}
+function refreshPartRows() {
+  document.querySelectorAll('#partsTable tr').forEach(tr => tr.classList.toggle('off', !partVisible(+tr.dataset.id)));
+}
+
+document.querySelectorAll('#viewBtns button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.getElementById('projBtn').addEventListener('click', toggleProjection);
+const ex = document.getElementById('explode'), exOut = document.getElementById('explodeOut');
+ex.addEventListener('input', () => {
+  state.explode = +ex.value;
+  exOut.textContent = `${Math.round(state.explode * SPEC.explode.step)} mm`;
+  applyExplode();
+});
+const bindToggle = (elId, fn) => document.getElementById(elId).addEventListener('change', e => fn(e.target.checked));
+bindToggle('tVehicle', v => { state.showVehicle = v; G.vehicle.visible = v; });
+bindToggle('tDims', v => { state.showDims = v; });
+bindToggle('tBalloons', v => { state.showBalloons = v; });
+bindToggle('tXray', v => { state.xray = v; applyXray(); });
+bindToggle('tElec', v => { state.showElec = v; G.electronics.visible = v; G.cables.visible = v; refreshPartRows(); });
+
+// Click-to-select in the 3D view (ignored if the mouse was dragged)
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downXY = null;
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 4) return;
+  const rc = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const targets = [];
+  ['rails', 'clamps', 'crossbars', 'modules', 'fasteners', 'electronics', 'cables'].forEach(k => { if (G[k].visible) G[k].traverse(o => { if (o.isMesh) targets.push(o); }); });
+  const hit = ray.intersectObjects(targets, false)[0];
+  selectPart(hit ? hit.object.userData.part : null);
+});
+
+// Export PNG: re-render at 2x on white, composite the overlay, download
+function download(canvas, name) {
+  canvas.toBlob(b => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }, 'image/png');
+}
+if(0)(() => {
+  const W = vp.clientWidth, H = vp.clientHeight, s = 2, prevPR = renderer.getPixelRatio();
+  grid.visible = false;
+  renderer.setPixelRatio(s); renderer.setSize(W, H, false); renderer.setClearColor(0xffffff, 1);
+  renderer.render(scene, camera);
+  const out = document.createElement('canvas'); out.width = W * s; out.height = H * s;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(renderer.domElement, 0, 0);
+  drawOverlay(ctx, W, H, s);
+  grid.visible = true; renderer.setClearColor(0x000000, 0); renderer.setPixelRatio(prevPR); renderer.setSize(W, H, false);
+  download(out, `solar_kit_${state.view}${state.explode > 0 ? '_exploded' : ''}.png`);
+});
+
+// System diagram export (SVG -> PNG on white)
+if(0)(() => {
+  const svg = document.getElementById('diagram');
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.onload = () => {
+    const s = 2, c = document.createElement('canvas'); c.width = 1180 * s; c.height = 560 * s;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    download(c, 'solar_kit_system_diagram.png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+});
+
+// Tabs
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  document.querySelectorAll('.page').forEach(pg => pg.classList.toggle('active', pg.id === t.dataset.page));
+  if (t.dataset.page === 'modelPage') { resize(); }
+}));
+
+window.addEventListener('resize', () => { resize(); });
+resize();
+setView('iso');
+applyHighlight();
+frame();
+
+// expose for debugging in the browser console
+window.solarKit = { SPEC, state, setView, applyExplode, scene };
+</script>
+</body>
+</html>

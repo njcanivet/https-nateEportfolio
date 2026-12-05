@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nate Canivet ePortfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE everyday-professional: a first-year engineer's portfolio, calm and exact
+   IDEA an engineering drawing sheet: title blocks, balloon callouts, thin rules, grey CAD viewport ground
+   PICTURE the 3D CAD assembly of the solar roof kit; on About, the headshot framed in a drawing title block
+   COLOUR white sheet, ink #14171c, CAD-viewport grey #eef0f3 bands, callout orange #d9480f, solar-cell blue #1d3461 for data marks
+   TYPE Archivo wide 800 for titles + Archivo text
+   LAYOUT laptop: text beside picture, full-width grey bands; phone: title, picture, text stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#14171c,#eceef1);--mute:light-dark(#545c66,#a3abb5);--band:light-dark(#eef0f3,#1a1d22);--line:light-dark(#cfd5dc,#2f343b);--acc:light-dark(#c2410c,#ff8a4c);--cell:light-dark(#1d3461,#8fb0ec);--card:light-dark(#ffffff,#181b20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}img{max-width:100%;display:block}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.grey{background:var(--band)}
+.wrap{max-width:1180px;margin:0 auto}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}figcaption b{color:var(--ink)}
+.shot{background:#eef0f3;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ball{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid currentColor;border-radius:50%;font-weight:800;font-size:14px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px);border-bottom:1.5px solid var(--ink);background:var(--bg)}
+@media(min-width:900px){.top{position:sticky;top:0;z-index:5}}
+.brand{font-weight:800;font-stretch:112%;font-size:18px;text-decoration:none;color:var(--ink)}
+.brand span{color:var(--mute);font-weight:500;font-stretch:100%;font-size:15px;margin-left:8px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:4px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--band)}nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,.cta:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+</style>
+<header class="top">
+  <a class="brand" href="#about">Nate Canivet<span>Engineering ePortfolio</span></a>
+  <nav aria-label="Pages">
+    <a href="#about" data-v="about">About me</a>
+    <a href="#project" data-v="project">Solar roof kit</a>
+    <a href="#reflection" data-v="reflection">Reflection</a>
+  </nav>
+</header>
+
+<!-- ===================== ABOUT ===================== -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);align-items:center}
+.hero .lede{font-size:clamp(18px,2vw,21px);color:var(--ink);margin:18px 0 20px}
+.sheet{border:1.5px solid var(--ink);background:var(--card)}
+.sheet img{aspect-ratio:4/5;object-fit:cover;width:100%;border-bottom:1.5px solid var(--ink)}
+.tb{display:grid;grid-template-columns:1fr 1fr;font-size:14px}
+.tb div{padding:8px 12px;border-top:1px solid var(--line)}.tb div:nth-child(odd){border-right:1px solid var(--line)}
+.tb div:nth-child(-n+2){border-top:0}.tb small{display:block;color:var(--mute);font-size:13px}
+.tb .full{grid-column:1/-1;border-right:0!important}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.skills{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.skills li{border:1.5px solid var(--ink);padding:6px 12px;border-radius:999px;font-size:15px;font-weight:600}
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.wcard{display:grid;grid-template-rows:auto 1fr;border:1.5px solid var(--ink);background:var(--card);text-decoration:none;color:var(--ink);transition:transform .2s}
+.wcard:hover{transform:translateY(-3px)}.wcard img{aspect-ratio:16/8;object-fit:cover;width:100%;border-bottom:1.5px solid var(--ink);background:#eef0f3}
+.wcard div{padding:16px 18px}.wcard p{color:var(--mute);margin:0}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;border-radius:4px}
+@media(max-width:760px){.hero,.cols,.work{grid-template-columns:minmax(0,1fr)}.hero .sheet{order:-1;max-width:360px}}
+</style>
+<div class="view" id="v-about">
+  <style>
+  .cols4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px) clamp(24px,5vw,64px)}
+  @media(max-width:760px){.cols4{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <section class="band">
+    <div class="wrap hero">
+      <div>
+        <h1>Hi, I'm Nate Canivet</h1>
+        <p class="lede">I'm a first-year engineering student at UBC Okanagan in Kelowna, BC. I'm mostly interested in mechanical design, especially building a part in CAD and then using numbers to check that it will actually hold up.</p>
+        <p>This term I took APSC 169 (my first design course), where my team designed a removable solar kit for vehicles in Kelowna. My parts were the research comparing our ideas to the design requirements, the 3D CAD model, the FEA on the crossbars, and a causal loop diagram showing why the design matters. It was the first time I got to take a design from an idea to something that could actually be tested.</p>
+        <p><a class="cta" href="#project">See the solar roof kit project</a></p>
+      </div>
+      <figure class="sheet">
+        <img src="img/headshot.jpg" alt="Portrait of Nate Canivet outdoors in Kelowna, wearing a dark puffer jacket">
+        <div class="tb">
+          <div><small>Name</small>Nate Canivet</div>
+          <div><small>Program</small>Engineering, year 1</div>
+          <div><small>School</small>UBC Okanagan</div>
+          <div><small>Location</small>Kelowna, BC</div>
+          <div class="full"><small>Focus</small>Mechanical design, CAD and simulation</div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap cols4">
+      <div>
+        <h2>Why engineering</h2>
+        <p>I've always been the type to want to know why something works, not just that it does. Engineering is where that turns into something useful, since you can actually test a design, improve it and then build it.</p>
+      </div>
+      <div>
+        <h2>My journey so far</h2>
+        <p>Coming into first year I had some background in Fusion 360, but I had never done a stress analysis or used Python for engineering. Over this term I learned how to use real data to back up design decisions, and how to check a simulation by hand before trusting it.</p>
+      </div>
+      <div>
+        <h2>Where I'm heading</h2>
+        <p>I want to work on physical products, mainly in transportation and clean energy, where good mechanical design can save material, money and emissions. Next I'm planning to get better at Fusion 360 (including its simulation tools), keep learning Python, and get more hands-on testing experience.</p>
+      </div>
+      <div>
+        <h2>Outside class</h2>
+        <p>I'm into motorcycles, which is a big part of why I got curious about how frames and parts are designed. I also train at the gym regularly, and I make short videos in my spare time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Skills</h2>
+      <ul class="skills">
+        <li>3D CAD modelling</li><li>Fusion 360 (some experience)</li><li>Exploded views and part lists</li><li>Basic FEA in Python (still learning)</li>
+        <li>Hand calculations: statics and beam bending</li><li>Wind and load estimates</li><li>Research against design requirements</li><li>Systems thinking: causal loop diagrams</li>
+        <li>Technical writing</li><li>Teamwork in a five-person design team</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap">
+      <h2>My work</h2>
+      <div class="work">
+        <a class="wcard" href="#project">
+          <img src="img/cad-assembly.jpg" alt="">
+          <div><h3>Removable solar roof kit</h3><p>APSC 169 design project: my requirements research, 3D CAD model, FEA and causal loop diagram for a roof-rail solar kit.</p></div>
+        </a>
+        <a class="wcard" href="#reflection">
+          <img src="img/reflection-poster.jpg" alt="">
+          <div><h3>Reflection video</h3><p>What I learned from the project, why it matters to me, and the knowledge gaps I'm working on next.</p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== PROJECT ===================== -->
+<style>
+.phero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:18px 0 0}
+.meta dt{color:var(--mute)}.meta dd{margin:0;font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.figs div{padding:16px 14px;border-right:1px solid var(--line)}.figs div:last-child{border-right:0}
+.figs b{display:block;font-size:clamp(26px,3vw,34px);font-stretch:112%;font-weight:800;line-height:1.1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+ul.tight{margin:0 0 12px;padding-left:20px}ul.tight li{margin-bottom:6px}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative;margin-top:24px}
+.route::before{content:"";position:absolute;left:15px;right:15px;top:15px;height:2px;background:var(--acc)}
+.stop{position:relative}.stop .ball{background:var(--bg);color:var(--acc);margin-bottom:12px}
+.stop .shot{aspect-ratio:16/10;margin-bottom:10px}.stop .shot img{width:100%;height:100%;object-fit:cover}
+.stop .shot.fit img{object-fit:contain}
+.stop p{font-size:15px;margin-bottom:8px}.tag{font-size:13px;font-weight:700;color:var(--acc)}
+.cadbox{border:1.5px solid var(--ink);height:clamp(460px,62vh,620px);background:#eef0f3}
+.cadbox iframe{width:100%;height:100%;border:0;display:block}
+.sf{display:grid;gap:10px;margin-top:6px}
+.sf .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:12px;align-items:center;font-size:15px}
+.sf .track{height:22px;background:var(--band);border-radius:2px;position:relative}
+.sf .bar{height:100%;background:var(--cell);border-radius:2px}
+.sf .row b{text-align:right;font-variant-numeric:tabular-nums}
+.sf .min{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{border-bottom:1.5px solid var(--ink);font-weight:700}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before{display:none}}
+@media(max-width:760px){.phero,.two{grid-template-columns:minmax(0,1fr)}.phero figure{order:-1}}
+@media(max-width:520px){.route{grid-template-columns:minmax(0,1fr)}.sf .row{grid-template-columns:7em minmax(0,1fr) 3em}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}}
+</style>
+<div class="view" id="v-project">
+  <style>
+  .gave{margin-top:18px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:6px;max-width:none}
+  .grey .gave{background:var(--bg)}
+  .dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;margin-top:22px}
+  .dec p{margin:0}
+  @media(max-width:760px){.dec{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <section class="band">
+    <div class="wrap phero">
+      <div>
+        <h1>Modelling and stress-testing a removable solar roof kit</h1>
+        <p class="lede" style="font-size:19px;margin-top:16px">For APSC 169, my team came up with a removable solar panel kit that clamps onto a vehicle's roof rails and charges a battery in the trunk. My job was to research how our ideas compared to the design requirements, build the detailed prototype (a 3D CAD model and an FEA), and show why the final design matters for Kelowna.</p>
+        <dl class="meta">
+          <dt>Course</dt><dd>APSC 169, Sustainable Engineering Design, UBC Okanagan, fall 2026</dd>
+          <dt>My role</dt><dd>Requirements research, 3D CAD model, system diagram, FEA and causal loop diagram</dd>
+          <dt>Tools</dt><dd>3D CAD model, Python (still learning), hand calculations</dd>
+        </dl>
+      </div>
+      <figure>
+        <div class="shot"><img src="img/cad-assembly.jpg" alt="3D CAD model of two solar panels on two crossbars clamped to roof rails, with dimension lines and numbered part callouts, cables running to a battery and controller"></div>
+        <figcaption><b>My CAD assembly.</b> Two 1000 × 550 mm panels sit on aluminium crossbars, which clamp onto the roof rails. The numbered balloons match the parts list, and the cables run to the controller (6), battery (7) and display (8) in the trunk.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap figs">
+      <div><b>9</b><span>part types modelled to size</span></div>
+      <div><b>4</b><span>speeds simulated, 0 to 120 km/h</span></div>
+      <div><b>13 MPa</b><span>peak crossbar stress at 120 km/h</span></div>
+      <div><b>21×</b><span>stronger than needed at highway speed</span></div>
+      <div><b>12.6 MPa</b><span>my hand check of the FEA</span></div>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap two">
+      <div>
+        <h2>Why: the riskiest question was safety</h2>
+        <p>Transportation produces over half of Kelowna's greenhouse gases, and most people here get around by car. The kit adds clean energy to cars people already own, but it only works if it's safe to leave on a car at highway speed.</p>
+        <p>If the wind lifts the panels and a mount fails, the kit becomes a hazard on the road (especially on a busy highway). That's why the crossbars and clamps were the first thing I needed to prove.</p>
+      </div>
+      <div>
+        <h3>My objectives</h3>
+        <ul class="tight">
+          <li>Model every part at real size so the design can be checked and built</li>
+          <li>Show clearly how power flows from the panels to the battery</li>
+          <li>Find the stress in a crossbar from wind lift at city and highway speeds</li>
+          <li>Confirm the crossbar is at least 2× stronger than it needs to be</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Research: comparing our ideas to the requirements</h2>
+      <p>Early on, our team had 25 ideas. I researched how they compared to our three design requirements using Canadian and Kelowna data, so that our decisions were based on real numbers and not just opinions. These requirements stayed with us all the way to the final design.</p>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Requirement</th><th>What I found</th><th>What it meant for the final design</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Requirement"><b>Use existing infrastructure, keep costs low</b></td><td data-l="What I found">Around 79% of Kelowna's road spending already goes to maintenance (<a href="https://kelownapublishing.escribemeetings.com/filestream.ashx?DocumentId=36466">2040 TMP</a>)</td><td data-l="Design impact">The kit clamps onto roof rails and vehicles people already own</td></tr>
+            <tr><td data-l="Requirement"><b>Don't hinder traffic flow</b></td><td data-l="What I found">Less construction on the roads directly means less disruption to traffic</td><td data-l="Design impact">No roadwork at all, and less than 10 cm of added height</td></tr>
+            <tr><td data-l="Requirement"><b>Improve sustainability</b></td><td data-l="What I found">Transport was responsible for 23% of Canada's greenhouse gas emissions in 2023 (<a href="https://www.canada.ca/en/environment-climate-change/services/environmental-indicators/greenhouse-gas-emissions.html">Government of Canada</a>)</td><td data-l="Design impact">Clean solar energy on the vehicles that cause those emissions</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px">I also compared the ideas to our evaluation criteria (safety for pedestrians and cyclists, less reliance on cars, and travel times). For example, Kelowna's 2040 plan is aiming to double transit use and quadruple cycling to cut vehicle use by around 20%.</p>
+      <p class="gave"><b>What it gave me:</b> this was my first time using real reports like Kelowna's Transportation Master Plan to back up a design decision. It showed me that a requirement is only useful if you can actually check a design against it.</p>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap">
+      <h2>How: from a parts table to a tested design</h2>
+      <p>I worked in four steps, with each one building on the one before.</p>
+      <div class="route">
+        <div class="stop">
+          <span class="ball">1</span>
+          <div class="shot fit"><img src="img/cad-assembly.jpg" alt="Assembled CAD model with dimensions"></div>
+          <span class="tag">3D model</span>
+          <p>I turned the team's parts list into a dimensioned assembly on a compact SUV, from the panels all the way down to the cabling.</p>
+        </div>
+        <div class="stop">
+          <span class="ball">2</span>
+          <div class="shot fit"><img src="img/cad-exploded.jpg" alt="Exploded CAD view showing panels, crossbars, clamps and roof rails separated vertically"></div>
+          <span class="tag">Exploded view</span>
+          <p>I pulled the layers apart (rails, clamps, crossbars and panels) to showcase how it all fits together without any drilling.</p>
+        </div>
+        <div class="stop">
+          <span class="ball">3</span>
+          <div class="shot fit"><img src="img/system-diagram.jpg" alt="Block diagram: solar modules to MPPT charge controller to LiFePO4 battery, feeding 12 V accessories and a 120 V inverter"></div>
+          <span class="tag">System diagram</span>
+          <p>I mapped out the electrical side: 2 × 100 W panels, the MPPT charge controller, a 12 V 50 Ah battery, the display and the loads.</p>
+        </div>
+        <div class="stop">
+          <span class="ball">4</span>
+          <div class="shot fit" style="display:grid;place-items:center;background:var(--card)"><div style="text-align:center;padding:10px;color:var(--ink)"><div style="font-size:22px;font-weight:800">q = ½ρv²</div><div style="font-size:14px;color:var(--mute)">wind lift → crossbar stress</div><div style="font-size:17px;font-weight:700;margin-top:8px">FEA 13 MPa · hand 12.6 MPa</div></div></div>
+          <span class="tag">FEA and hand check</span>
+          <p>I simulated one crossbar at four different speeds, then checked the result by hand before trusting it.</p>
+        </div>
+      </div>
+      <h3 style="margin-top:30px">Key decisions</h3>
+      <div class="dec">
+        <p><b>Virtual prototype instead of physical:</b> a CAD model and FEA are cheaper, quicker and easier than building the whole kit, and they can still show how it behaves under real loads.</p>
+        <p><b>Testing at 120 km/h:</b> highway speed is the worst case for wind lift, so if the crossbar passes there, it passes at every other speed too.</p>
+        <p><b>Testing 30 and 50 km/h as well:</b> these are the usual school zone and town speed limits in BC, so they show what the kit sees day to day.</p>
+        <p><b>Aluminium crossbars:</b> they need to be light and non-corrosive, and 6061-T6 aluminium doesn't start to bend permanently until 276 MPa.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>The CAD model: try it</h2>
+      <p>Drag to rotate, scroll to zoom, slide <i>Exploded view</i> to pull the assembly apart, and click any part to see its size and material. The <i>System diagram</i> tab shows the electrical layout.</p>
+      <figure>
+        <div class="cadbox"><iframe src="cad.html" title="Interactive 3D CAD model of the solar roof kit" loading="lazy"></iframe></div>
+        <figcaption><b>Interactive CAD model.</b> 9 part types, with all dimensions in millimetres. The vehicle is faded out since it's only there for context.</figcaption>
+      </figure>
+      <p class="gave"><b>What it gave me:</b> going from a table of numbers to a full 3D assembly made me think about how every part actually connects, which is something you don't really notice on paper. It also gave me more practice with 3D modelling on top of my Fusion 360 background. (This is the model I made, embedded into this website using JavaScript made by AI to showcase the model in a simpler view.)</p>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap">
+      <h2>The FEA: will it stay on at highway speed?</h2>
+      <div class="two">
+        <div>
+          <p><b>In plain terms:</b> at city speeds the weight of the panels keeps the kit pressed down onto the rails. On the highway the wind tries to lift it, but the crossbar is still about 21 times stronger than it needs to be.</p>
+          <h3>Method</h3>
+          <ul class="tight">
+            <li>Modelled one aluminium crossbar sitting on two clamps, carrying one panel</li>
+            <li>Calculated the wind lift using q = ½ρv² at 0, 30, 50 and 120 km/h (ρ = 1.225 kg/m³)</li>
+            <li>Ran the FEA in Python (which I'm still learning), so I checked it with a hand calculation</li>
+            <li>Compared the stress to the 276 MPa yield strength of 6061-T6 aluminium</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Safety factor by speed</h3>
+          <div class="sf" id="sf"></div>
+          <p class="note" style="margin-top:10px">Orange line: my target of at least 2×.</p>
+        </div>
+      </div>
+      <figure style="margin-top:20px">
+        <div class="shot" style="background:#e0e0e0"><img src="img/fea-stress.jpg" alt="Colour stress plot of the crossbar at 120 km/h: blue near the clamps, red at mid-span reaching 13 MPa, bend exaggerated 20 times"></div>
+        <figcaption><b>FEA stress plot at 120 km/h.</b> The highest stress (13 MPa) is in the middle of the bar (red), which is well under the point where aluminium bends permanently. The bend is exaggerated 20× so it's visible; the real deflection is only 2.3 mm.</figcaption>
+      </figure>
+      <div class="scroll" style="margin-top:22px">
+        <table class="stack">
+          <thead><tr><th>Speed</th><th>Pull on each clamp</th><th>Max stress</th><th>Bend</th><th>Safety factor</th></tr></thead>
+          <tbody id="fea"></tbody>
+        </table>
+      </div>
+      <p class="gave"><b>What it gave me:</b> this was my first real stress analysis. Since I'm still learning Python, it taught me not to just trust the output, and to check it with a hand calculation first (12.6 MPa by hand vs 13 MPa from the FEA).</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap two">
+      <div>
+        <h2>Outcome and challenges</h2>
+        <p>The model shows that the kit fits existing roof rails without any drilling and adds less than 10 cm of height. The FEA shows that each aluminium crossbar (about 2.7 kg) is more than strong enough at 120 km/h.</p>
+        <h3>Challenges and how I handled them</h3>
+        <ul class="tight">
+          <li><b>Not knowing the lift on the panel:</b> I couldn't find a value for how much lift a flat panel on a moving car creates, so I assumed a high value to stay on the safe side. This makes the clamp pull test the most important next step.</li>
+          <li><b>Still learning Python:</b> I couldn't fully trust my own code, so I checked the FEA against a hand calculation, and the two lined up.</li>
+        </ul>
+        <p>In our implementation plan I'm the structural lead, which means updating the CAD for snow load, roof load limits and theft-resistant clamps, and running the wind and vibration tests to check my FEA.</p>
+      </div>
+      <div>
+        <h3>Tests I planned next</h3>
+        <div class="scroll">
+          <table class="stack">
+            <thead><tr><th>Test</th><th>Pass if</th></tr></thead>
+            <tbody>
+              <tr><td data-l="Test">Clamp pull test</td><td data-l="Pass if">Holds at least 275 N without slipping</td></tr>
+              <tr><td data-l="Test">Bend test</td><td data-l="Pass if">Bends less than 5.5 mm and springs back</td></tr>
+              <tr><td data-l="Test">Road test, 30 to 120 km/h</td><td data-l="Pass if">Nothing moves, rattles or loosens</td></tr>
+              <tr><td data-l="Test">Electrical test</td><td data-l="Pass if">Less than 3% of the voltage lost in the wires</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap two" style="align-items:center">
+      <div>
+        <h2>Why it matters: Kelowna is quite firmly tied to car use</h2>
+        <p>To show why the design is actually worth building, I mapped out Kelowna's car-dependent transportation system as a causal loop diagram with 15 elements.</p>
+        <ul class="tight">
+          <li>Around 4 out of 5 trips in Kelowna are taken by personal vehicles.</li>
+          <li>In 2022, transportation produced about 53% of Kelowna's emissions, which is around 410,000 tonnes of CO₂e (<a href="https://climateresilience.kelowna.ca/indicators/4208">City of Kelowna</a>).</li>
+          <li>Two reinforcing loops (R1 and R2) keep car use growing: longer trips mean more driving and less walking or biking. The balancing loops (B1 to B3) that push people towards transit or EVs are quite weak.</li>
+        </ul>
+        <p><b>The takeaway:</b> trying to get people to drive less goes against how the system works. A kit that fits onto the cars people already drive can cut fuel use within the system as it is.</p>
+      </div>
+      <figure>
+        <div class="shot" style="background:#fff"><img src="img/causal-loop.png" alt="Causal loop diagram linking car trips, fuel use, greenhouse gas emissions, climate impacts, public concern, transit usage and electric vehicles, with reinforcing loops R1 and R2 and balancing loops B1, B2 and B3"></div>
+        <figcaption><b>My causal loop diagram.</b> Arrows marked + move in the same direction, and − move in the opposite direction. R is a reinforcing loop and B is a balancing loop. Car trips sit in the centre, driving fuel use and emissions.</figcaption>
+      </figure>
+    </div>
+    <div class="wrap"><p class="gave"><b>What it gave me:</b> it got me thinking about the bigger picture and not just the part itself, since a strong crossbar doesn't matter much if the design doesn't actually help with the problem.</p></div>
+  </section>
+
+  <section class="band">
+    <div class="wrap two">
+      <div>
+        <h2>Skills I used</h2>
+        <ul class="skills">
+          <li>Research against requirements</li><li>Causal loop diagrams</li><li>3D CAD modelling</li><li>Fusion 360 background</li><li>Python, still learning</li><li>Hand calculations</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What I took away</h2>
+        <p>A simulation is only as good as the assumptions behind it. Matching the FEA to a hand calculation is what made me trust it, and the one number I couldn't find (the lift on a flat panel) is now the first thing I'd test. I go into this more in my <a href="#reflection">reflection</a>.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== REFLECTION ===================== -->
+<style>
+.vid{border:1.5px solid var(--ink);background:#000;aspect-ratio:16/9;position:relative}
+.vid video{width:100%;height:100%;display:block}
+.vid .empty{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:center/cover url(img/reflection-poster.jpg);color:#fff}
+.vid .empty span{background:rgba(20,23,28,.85);padding:12px 18px;border-radius:4px;font-weight:600}
+.vid.missing .empty{display:grid}
+.refl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.rcard{border:1.5px solid var(--ink);background:var(--card);padding:20px 22px}
+.rcard h3{display:flex;gap:12px;align-items:center;font-size:21px;margin-bottom:12px}
+.rcard h3 .ball{color:var(--acc)}
+.rcard p{font-size:15.5px}
+@media(max-width:760px){.refl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="view" id="v-reflection">
+  <section class="band">
+    <div class="wrap">
+      <h1 style="margin-bottom:12px">Reflection</h1>
+      <p class="lede" style="font-size:19px">What I learned from the solar roof kit project, why it matters to me, and what I'm going to do next.</p>
+      <div class="vid" id="vid">
+        <video controls preload="metadata" poster="img/reflection-poster.jpg" aria-label="Reflection video by Nate Canivet">
+          <source src="reflection.mp4" type="video/mp4">
+        </video>
+        <div class="empty"><span>Video unavailable in this browser</span></div>
+      </div>
+      <p class="note" style="margin-top:8px">Below is a short written summary of what I cover in the video.</p>
+    </div>
+  </section>
+
+  <section class="band grey">
+    <div class="wrap refl">
+      <article class="rcard">
+        <h3><span class="ball">1</span>What? What I learned</h3>
+        <p>The biggest thing I learned is how much you can find out about a design before building anything. I learned how to turn wind into a load using q = ½ρv², run an FEA on a crossbar, and compare the stress to aluminium's yield strength (about 13 MPa against 276 MPa at 120 km/h).</p>
+        <p>As for myself, I'm good at taking a team's rough decisions and turning them into an exact model. My limitation is that I'm still learning Python, so I couldn't just trust my own code.</p>
+      </article>
+      <article class="rcard">
+        <h3><span class="ball">2</span>So what? Why it matters</h3>
+        <p>The most important moment for me wasn't the FEA result, it was checking it by hand (12.6 MPa vs 13 MPa). When two different methods agree, you can actually trust the number, and as a future engineer people will rely on things I sign off on.</p>
+        <p>This connects directly to the riskiest assumptions and focused prototypes from APSC 169, and to the statics and calculus I'm taking right now, since beam bending is really just those ideas applied.</p>
+      </article>
+      <article class="rcard">
+        <h3><span class="ball">3</span>Now what? What I'll do next</h3>
+        <p>In future projects I'll write down every assumption before I run a simulation, check each one with a hand calculation, and plan a physical test to confirm it. For our kit, that means a clamp pull test and a road test.</p>
+        <p>For my own skills, I have some background in Fusion 360, so my next step is learning its simulation tools instead of writing an FEA from scratch, while I keep practising Python.</p>
+      </article>
+      <article class="rcard">
+        <h3><span class="ball">4</span>Information gap</h3>
+        <p><b>The gap:</b> how much lift a flat solar panel on a moving car actually creates. I couldn't find a value for a setup like ours, so I assumed a high one to stay on the safe side.</p>
+        <p><b>What helped:</b> the wind data in the BC Building Code, the ASM data sheet for 6061-T6 aluminium, bolt loads from Engineering ToolBox, and a Berkeley Lab study on roof-rack drag.</p>
+        <p><b>Where I'd look next:</b> wind-tunnel and CFD studies of roof racks through Compendex and Scopus, a fluid mechanics textbook, and our instructors. In the end, the real answer would come from a road test with a load cell.</p>
+      </article>
+    </div>
+  </section>
+</div>
+
+<footer class="band" style="border-top:1.5px solid var(--ink);padding-block:22px">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--mute)">
+    <span>Nate Canivet · Engineering student, UBC Okanagan</span>
+    <span>Solar roof kit: APSC 169 team project, Team 8</span>
+  </div>
+</footer>
+
+<script>
+{
+  const FEA = [
+    ['Parked', 'None (resting)', 4, 0.8, 64],
+    ['30 km/h (school zone)', 'None (resting)', 3, 0.6, 84],
+    ['50 km/h (residential)', 'None (resting)', 2, 0.3, 186],
+    ['120 km/h (highway)', '137 N upward', 13, 2.3, 21],
+  ];
+  const max = 186;
+  document.getElementById('fea').innerHTML = FEA.map(r =>
+    `<tr><td data-l="Speed">${r[0]}</td><td data-l="Pull on clamp">${r[1]}</td><td class="n" data-l="Max stress">${r[2]} MPa</td><td class="n" data-l="Bend">${r[3]} mm</td><td class="n" data-l="Safety factor">${r[4]}</td></tr>`).join('');
+  document.getElementById('sf').innerHTML = FEA.map(r =>
+    `<div class="row"><span>${r[0].replace(/ \(.*/, '')}</span><div class="track" role="img" aria-label="Safety factor ${r[4]}"><div class="bar" style="width:${(r[4] / max * 100).toFixed(1)}%"></div><div class="min" style="left:${(2 / max * 100).toFixed(1)}%"></div></div><b>${r[4]}</b></div>`).join('');
+
+  const views = ['about', 'project', 'reflection'];
+  const show = () => {
+    const h = location.hash.slice(1);
+    const v = views.includes(h) ? h : 'about';
+    views.forEach(n => document.getElementById('v-' + n).classList.toggle('on', n === v));
+    document.querySelectorAll('nav a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = 'Nate Canivet ePortfolio';
+  };
+  window.addEventListener('hashchange', () => { show(); window.scrollTo(0, 0); });
+  show();
+
+  const box = document.getElementById('vid'), vid = box.querySelector('video'), src = box.querySelector('source');
+  const missing = () => box.classList.add('missing');
+  src.addEventListener('error', missing);
+  vid.addEventListener('error', missing);
+}
+</script>
+</body>
+</html>
